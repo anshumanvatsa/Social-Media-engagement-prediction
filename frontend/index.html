@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngageIQ — Pre-Publication Predictor</title>
+  <meta name="description" content="Predict how your social media post will perform before you publish it. Powered by LightGBM and SHAP explainability trained on 800K+ real posts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">EngageIQ</span>
+      </div>
+      <div class="header-meta">
+        <span class="badge-model">RandomForest · F1 0.63 (pre-pub honest) · 800K posts</span>
+        <div class="api-status" id="apiStatus">
+          <span class="status-dot"></span>
+          <span id="statusText">Connecting...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO ──────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title">Know before you post.</h1>
+      <p class="hero-sub">
+        Fill in your post details and get an AI-powered engagement prediction
+        with SHAP-driven explanations — before you hit publish.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── MAIN ──────────────────────────────────────────────────────────── -->
+  <main class="main">
+    <div class="grid">
+
+      <!-- LEFT: Input Form -->
+      <section class="card form-card">
+        <h2 class="card-title">Post Details</h2>
+        <p class="card-sub">Only pre-publication fields — nothing you can't know before posting.</p>
+
+        <form id="predictForm" novalidate>
+
+          <!-- Platform -->
+          <div class="field-group">
+            <label for="platform">Platform</label>
+            <div class="select-wrapper">
+              <select id="platform" name="platform" required>
+                <option value="">Select platform</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="tiktok">TikTok</option>
+                <option value="twitter">Twitter / X</option>
+                <option value="youtube">YouTube</option>
+                <option value="linkedin">LinkedIn</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Post Type -->
+          <div class="field-group">
+            <label for="postType">Post Type</label>
+            <div class="select-wrapper">
+              <select id="postType" name="postType" required>
+                <option value="">Select type</option>
+                <option value="Video">Video / Reel / Short</option>
+                <option value="Photo">Photo / Image</option>
+                <option value="Text">Text Only</option>
+                <option value="Link">Link / Article</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Time Row -->
+          <div class="field-row">
+            <div class="field-group">
+              <label for="postHour">Post Hour <span class="hint">0–23</span></label>
+              <input type="number" id="postHour" name="postHour"
+                     min="0" max="23" placeholder="19" required />
+            </div>
+            <div class="field-group">
+              <label for="postWeekday">Weekday <span class="hint">1=Mon</span></label>
+              <input type="number" id="postWeekday" name="postWeekday"
+                     min="1" max="7" placeholder="3" required />
+            </div>
+          </div>
+
+          <!-- Hashtags & Caption -->
+          <div class="field-row">
+            <div class="field-group">
+              <label for="hashtagCount">Hashtags</label>
+              <input type="number" id="hashtagCount" name="hashtagCount"
+                     min="0" placeholder="12" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="captionLength">Caption Words</label>
+              <input type="number" id="captionLength" name="captionLength"
+                     min="0" placeholder="45" value="0" />
+            </div>
+          </div>
+
+          <!-- Follower Count -->
+          <div class="field-group">
+            <label for="followerCount">Follower / Subscriber Count</label>
+            <input type="number" id="followerCount" name="followerCount"
+                   min="0" placeholder="45000" value="0" />
+          </div>
+
+          <!-- Toggles -->
+          <div class="toggle-row">
+            <div class="toggle-item">
+              <label class="toggle-label" for="hasMedia">
+                <span>Has Media</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="hasMedia" name="hasMedia" checked />
+                  <span class="slider"></span>
+                </div>
+              </label>
+            </div>
+            <div class="toggle-item">
+              <label class="toggle-label" for="isVideo">
+                <span>Is Video</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="isVideo" name="isVideo" />
+                  <span class="slider"></span>
+                </div>
+              </label>
+            </div>
+            <div class="toggle-item">
+              <label class="toggle-label" for="isPaid">
+                <span>Paid Boost</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="isPaid" name="isPaid" />
+                  <span class="slider"></span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="predictBtn" class="btn-predict">
+            <span id="btnText">Predict Engagement</span>
+            <span id="btnSpinner" class="spinner hidden"></span>
+          </button>
+
+        </form>
+      </section>
+
+      <!-- RIGHT: Result Panel -->
+      <section class="card result-card" id="resultPanel">
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">🎯</div>
+          <p>Fill in your post details and click<br/><strong>Predict Engagement</strong> to see results.</p>
+        </div>
+
+        <!-- Result (hidden until prediction) -->
+        <div class="result-content hidden" id="resultContent">
+
+          <!-- Prediction Badge -->
+          <div class="prediction-header">
+            <div class="prediction-badge" id="predBadge">
+              <span class="pred-label" id="predLabel">HIGH</span>
+              <span class="pred-conf" id="predConf">82% confidence</span>
+            </div>
+            <div class="prediction-meta">
+              <span id="predPlatform" class="pred-platform"></span>
+              <span id="predType" class="pred-type"></span>
+            </div>
+          </div>
+
+          <!-- Confidence Bar -->
+          <div class="conf-bar-wrap">
+            <div class="conf-bar-track">
+              <div class="conf-bar-fill" id="confBarFill"></div>
+            </div>
+            <span class="conf-bar-label" id="confBarLabel"></span>
+          </div>
+
+          <!-- SHAP Reasons -->
+          <div class="section-title">Why this prediction</div>
+          <div class="reasons-list" id="reasonsList"></div>
+
+          <!-- Recommendation -->
+          <div class="section-title">Recommendation</div>
+          <div class="recommendation-box" id="recommendationBox"></div>
+
+          <!-- Re-predict button -->
+          <button class="btn-repredict" id="repredictBtn">
+            ↺ Edit post & re-predict
+          </button>
+
+        </div>
+
+        <!-- Error state -->
+        <div class="error-state hidden" id="errorState">
+          <div class="error-icon">⚠️</div>
+          <p id="errorMsg">Prediction service unavailable. Make sure the API is running on port 8000.</p>
+          <button class="btn-retry" id="retryBtn">Try again</button>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- ── HOW IT WORKS ──────────────────────────────────────────────── -->
+    <section class="how-it-works">
+      <h2 class="section-heading">How it works</h2>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-title">You fill in post details</div>
+          <div class="step-body">Only pre-publication features — things you know before hitting publish. No post-publication data needed or accepted.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-title">LightGBM predicts</div>
+          <div class="step-body">A model trained on 800K+ real posts across 5 platforms classifies your post as HIGH or LOW engagement for your platform.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-title">SHAP explains why</div>
+          <div class="step-body">SHAP TreeExplainer breaks down exactly which features drove the prediction — not just "high" or "low", but why and what to change.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-title">You optimise before publishing</div>
+          <div class="step-body">Act on the recommendation — adjust posting time, add hashtags, switch to video — then re-predict to confirm improvement.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MODEL STATS ──────────────────────────────────────────────── -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">800K+</div>
+          <div class="stat-label">Training posts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">5</div>
+          <div class="stat-label">Platforms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0.63</div>
+          <div class="stat-label">F1 (pre-pub honest)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0.94</div>
+          <div class="stat-label">AUC-ROC</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <p>Built by <strong>Anshuman Vatsa Mishra</strong> · Phase 2 of DG-Social ·
+      <a href="https://github.com/anshumanvatsa/multi-platform-engagement-predictor" target="_blank">GitHub</a>
+    </p>
+    <p class="footer-note">
+      Pre-publication model only. Post-publication virality tracking (Phase 3) coming soon.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
