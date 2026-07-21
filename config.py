@@ -14,7 +14,7 @@ COMBINED_CSV    = os.path.join(DATA_DIR, "combined_dataset.csv")
 RAW_FACEBOOK    = os.path.join(DATA_DIR, "dataset.csv")
 
 # ── Model artefacts ───────────────────────────────────────────────────────────
-BEST_MODEL_PATH      = os.path.join(MODELS_DIR, "best_model.joblib")
+BEST_MODEL_PATH      = os.path.join(MODELS_DIR, "best_model_compressed.joblib")
 PREPROCESSOR_PATH    = os.path.join(MODELS_DIR, "preprocessor.joblib")
 MODEL_RESULTS_PATH   = os.path.join(OUTPUTS_DIR, "model_results.json")
 LABEL_ENCODERS_PATH  = os.path.join(MODELS_DIR, "label_encoders.joblib")
