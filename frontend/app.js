@@ -7,7 +7,7 @@
  * API     : http://localhost:8000
  */
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "";
 
 // ── DOM refs ─────────────────────────────────────────────────────────────────
 const form          = document.getElementById("predictForm");

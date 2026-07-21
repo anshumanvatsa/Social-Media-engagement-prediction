@@ -31,6 +31,7 @@ import shap
 from fastapi import FastAPI, HTTPException, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import (
@@ -195,18 +196,7 @@ def engineer_single_row(req: PredictRequest) -> pd.DataFrame:
     return pd.DataFrame([row])[store.feature_names]
 
 
-# ════════════════════════════════════════════════════════════════
-#  ENDPOINTS
-# ════════════════════════════════════════════════════════════════
 
-@app.get("/", tags=["Health"])
-def root():
-    return {
-        "service":  "DG-Social Engagement Predictor",
-        "version":  MODEL_VERSION,
-        "status":   "ready" if store.pipeline else "model_not_loaded",
-        "docs":     "/docs",
-    }
 
 
 @app.get("/status", response_model=ModelStatusResponse, tags=["Health"])
@@ -343,6 +333,11 @@ def retrain(x_api_key: str = Header(...)):
     except Exception as e:
         log.error(f"Retrain failed: {e}")
         raise HTTPException(status_code=500, detail=f"Retrain failed: {str(e)}")
+
+
+# Mount frontend static files at the root (serves index.html automatically)
+# This MUST be after all API routes so it doesn't intercept them
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
 
 # ════════════════════════════════════════════════════════════════
