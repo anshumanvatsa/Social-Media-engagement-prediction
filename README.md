@@ -267,7 +267,7 @@ Response:
 
 3. **No Instagram native data** — Instagram API restrictions mean no first-party Instagram dataset. TikTok Reels data partially proxies Instagram short-video behaviour.
 
-4. **Post-publication model exists** — A separate model (`multi-platform-engagement-predictor` repo) achieves F1=0.87 using `total_views`, but is intentionally excluded here.
+4. **Post-publication model exists** — A separate model ([multi-platform-engagement-predictor](https://github.com/anshumanvatsa/multi-platform-engagement-predictor) repo) achieves F1=0.87 using `total_views`, but is intentionally excluded here.
 
 ---
 
