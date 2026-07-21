@@ -15,6 +15,10 @@
   accepts only features known <strong>before posting</strong>, and explains predictions in plain English using SHAP.
 </p>
 
+<p align="center">
+  👉 <strong><a href="https://engageiq-sk54.onrender.com/">Test the Live Production App Here</a></strong>
+</p>
+
 ---
 
 ## What This Project Does
