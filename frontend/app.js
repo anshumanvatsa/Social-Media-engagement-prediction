@@ -38,7 +38,7 @@ const statusText    = document.getElementById("statusText");
 // ── API Health Check ─────────────────────────────────────────────────────────
 async function checkApiStatus() {
   try {
-    const res = await fetch(`${API_BASE}/status`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${API_BASE}/status`, { signal: AbortSignal.timeout(60000) });
     if (res.ok) {
       const data = await res.json();
       statusDot.classList.add("online");
@@ -170,7 +170,7 @@ form.addEventListener("submit", async (e) => {
       method:  "POST",
       headers: { "Content-Type": "application/json" },
       body:    JSON.stringify(payload),
-      signal:  AbortSignal.timeout(8000),
+      signal:  AbortSignal.timeout(60000),
     });
 
     if (!res.ok) {
